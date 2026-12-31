@@ -1,5 +1,5 @@
 # encoding: utf-8
-# 慈心速成 合併碼表 v1.3.0 (2026-10-29)
+# 慈心速成 合併碼表 v1.3.1 (2026-12-31)
 #
 # 單字速成排位：源自 philipposkhos/rime-ms-quick
 #   該碼表由上游作者 philipposkhos (Kho) 整理撰寫，依 MIT License 授權，
@@ -11,7 +11,7 @@
 # 合計 84,999 條（單字 21,702 + 詞組 63,297）
 ---
 name: cixin_quick
-version: "1.3.0"
+version: "1.3.1"
 sort: original
 use_preset_vocabulary: false
 ...

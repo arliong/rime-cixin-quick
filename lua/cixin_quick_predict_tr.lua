@@ -53,10 +53,18 @@ end
 function M.init(env)
   local ok, ctx = pcall(function() return env.engine.context end)
   if not ok or not ctx then return end
+  local engine = env.engine
+  local SCHEMA_ID = "cixin_quick"
+  local function is_active_schema()
+    local ok_s, sid = pcall(function() return engine.schema.schema_id end)
+    return ok_s and sid == SCHEMA_ID
+  end
   local ok2, notifier = pcall(function() return ctx.commit_notifier end)
   if not ok2 or not notifier then return end
   pcall(function()
     notifier:connect(function(c)
+      -- 切換方案後舊回調仍會收到事件，非慈心方案時不更新
+      if not is_active_schema() then return end
       pcall(function()
         local t = nil
         local ok_g, gt = pcall(function() return c:get_commit_text() end)

@@ -91,10 +91,24 @@ end
 function M.init(env)
   local ok, ctx = pcall(function() return env.engine.context end)
   if not ok or not ctx then return end
+  local engine = env.engine
+  local SCHEMA_ID = "cixin_quick"
+  -- 2026-12-31：切換方案後舊引擎的 lua_processor 不再收到按鍵，但它的
+  -- commit_notifier / update_notifier 回調仍掛在同一個 context 上；
+  -- 若不在回調裡確認目前生效的方案，它會在上屏後把聯想標記 "~" 推進
+  -- 別的方案（例如小鶴雙拼）的輸入裡，下一個詞就變成「~出」。
+  local function is_active_schema()
+    local ok_s, sid = pcall(function() return engine.schema.schema_id end)
+    return ok_s and sid == SCHEMA_ID
+  end
   local ok2, notifier = pcall(function() return ctx.commit_notifier end)
   if ok2 and notifier then
     pcall(function()
       notifier:connect(function(c)
+        if not is_active_schema() then
+          pending_mark = false
+          return
+        end
         pcall(function()
           -- 錨定本次提交文本：get_commit_text() 在回調時實時正確；
           -- commit_history:latest_text() 此時尚未更新（讀到舊值），只作兜底
@@ -119,6 +133,11 @@ function M.init(env)
   if ok_u and updater then
     pcall(function()
       updater:connect(function(c)
+        if not is_active_schema() then
+          pending_mark = false
+          marking = false
+          return
+        end
         pcall(function()
           if not pending_mark then return end
           pending_mark = false

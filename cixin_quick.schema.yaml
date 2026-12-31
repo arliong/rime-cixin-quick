@@ -13,10 +13,10 @@
 schema:
   schema_id: cixin_quick
   name: 慈心速成
-  version: "1.3.0"
+  version: "1.3.1"
   author:
-    - Kho
-    - （詞組聯想增強：WorkBuddy）
+    - arliong
+    - 微軟傳統速成增強，保留XP式原排位以及聯想習慣，拼音／筆畫雙通道反查。
   dependencies:
     # 拼音反查（` + 拼音）需要 luna_pinyin 的 prism（拼音→字）
     # 筆畫反查（' + hspnz）需要 stroke 的 prism（筆畫→字）
@@ -36,8 +36,11 @@ switches:
     states: [ 半角, 全角 ]
   - name: simplification
     states: [ 漢字, 汉字 ]
-  - name: _hide_candidate #供 Android Trime 識別，會隱藏手機上的候選欄
-    reset: 1
+  # 原為 Android Trime 識別用（reset: 1 會隱藏候選欄）。
+  # 注意：小狼毫 0.18.0 會遵守此選項，Windows 上設 1 會令候選欄只剩預編輯（看不到候選詞）。
+  # 故改為 reset: 0；Trime 端如需隱藏請在 Trime 裡自行關閉候選欄顯示。
+  - name: _hide_candidate
+    reset: 0
 
 engine:
   processors:
@@ -114,10 +117,10 @@ stroke_lookup:
 
 key_binder:
   import_preset: default
-  bindings: 
-    - { when: has_menu, accept: space, send: Page_Down }
-    # 註：原 Shift_L 切英文已移除，讓出 Shift 鍵給「上屏後 shift+數字 聯想接龍」。
-    # 如需切換中/英文，請用 F4 選單或 Ctrl+` 切方案。
+  # 2026-12-30：移除 `{ when: has_menu, accept: space, send: Page_Down }`（承自上游）。
+  # 該規則會在候選欄出現時把空格劫持成翻頁，導致空格無法上屏；刪除後空格由 express_editor 正常確認上屏。
+  # 註：原 Shift_L 切英文已移除，讓出 Shift 鍵給「上屏後 shift+數字 聯想接龍」。
+  # 如需切換中/英文，請用 F4 選單或 Ctrl+` 切方案。
 
 menu:
   page_size: 9

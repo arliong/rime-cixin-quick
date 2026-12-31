@@ -2,6 +2,22 @@
 
 所有對外發佈的版本均記錄於此。格式參考 [Keep a Changelog](https://keepachangelog.com/)。
 
+## [v1.3.1] — 2026-12-31
+
+### 修復
+- **空格無法上屏（小狼毫 Weasel 0.18.0 / librime 1.18.0）**：方案中承自上游的
+  `key_binder` 規則 `{ when: has_menu, accept: space, send: Page_Down }`
+  會在候選欄出現時把空格劫持成翻頁鍵（按空格只換頁、不上屏）。
+  已移除該規則，空格恢復由 `express_editor` 直接確認首選上屏。
+- **看不到候選欄（小狼毫 0.18.0）**：librime 1.18.0 會依 `_hide_candidate` 選項清空
+  候選列表；方案原為 Android Trime 保留 `_hide_candidate: reset 1`，在 Windows 上
+  導致只顯示預編輯、不顯示候選詞。已改為 `reset: 0`。
+- **切換方案後輸入裡混入 `~`（如「~出」）**：`cixin_quick_predict.lua` 掛在
+  context 上的 commit/update notifier 在切換到其他方案後仍會收到事件，並把聯想
+  標記 `~` 推進新方案的輸入。已在 notifier 回調中檢查當前方案 id，
+  非 `cixin_quick` 時不推標記並重置狀態。
+- **方案選單描述重複**：`schema.author` 改為 `arliong` 與新的功能說明（「微軟傳統速成增強，保留XP式原排位以及聯想習慣，拼音／筆畫雙通道反查。」），便於在 F4 選單區分。
+
 ## [v1.3.0] — 2026-10-29
 
 ### 新增
